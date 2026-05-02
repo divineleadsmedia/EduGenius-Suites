@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Teaching Assistant API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: materials
+    description: Teaching material operations
+  - name: generate
+    description: AI generation operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,125 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /generate:
+    post:
+      operationId: generateMaterial
+      tags: [generate]
+      summary: Generate teaching material using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRequest"
+      responses:
+        "200":
+          description: Generated material
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+
+  /materials:
+    get:
+      operationId: listMaterials
+      tags: [materials]
+      summary: List all saved teaching materials
+      parameters:
+        - in: query
+          name: educationLevel
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: outputType
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of materials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Material"
+
+  /materials/{id}:
+    get:
+      operationId: getMaterial
+      tags: [materials]
+      summary: Get a specific material
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Material
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteMaterial
+      tags: [materials]
+      summary: Delete a material
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /materials/stats:
+    get:
+      operationId: getMaterialStats
+      tags: [materials]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaterialStats"
+
+  /materials/recent:
+    get:
+      operationId: getRecentMaterials
+      tags: [materials]
+      summary: Get recently generated materials
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          required: false
+      responses:
+        "200":
+          description: Recent materials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Material"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +157,95 @@ components:
       required:
         - status
 
+    GenerateRequest:
+      type: object
+      properties:
+        educationLevel:
+          type: string
+          enum: [primary, secondary, university]
+        subject:
+          type: string
+        classCourse:
+          type: string
+        topic:
+          type: string
+        lessonDuration:
+          type: integer
+          description: Duration in minutes
+        outputType:
+          type: string
+          enum:
+            - lesson_notes
+            - scheme_of_work
+            - exam_questions
+            - marking_guide
+            - lesson_activities
+            - slide_outline
+            - simplified_explanation
+            - video_script
+            - voiceover_narration
+            - video_lesson_plan
+      required:
+        - educationLevel
+        - subject
+        - classCourse
+        - topic
+        - lessonDuration
+        - outputType
+
+    Material:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        educationLevel:
+          type: string
+        subject:
+          type: string
+        classCourse:
+          type: string
+        topic:
+          type: string
+        lessonDuration:
+          type: integer
+        outputType:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - educationLevel
+        - subject
+        - classCourse
+        - topic
+        - lessonDuration
+        - outputType
+        - content
+        - createdAt
+
+    MaterialStats:
+      type: object
+      properties:
+        totalGenerated:
+          type: integer
+        byOutputType:
+          type: object
+          additionalProperties:
+            type: integer
+        byLevel:
+          type: object
+          additionalProperties:
+            type: integer
+        thisWeek:
+          type: integer
+      required:
+        - totalGenerated
+        - byOutputType
+        - byLevel
+        - thisWeek

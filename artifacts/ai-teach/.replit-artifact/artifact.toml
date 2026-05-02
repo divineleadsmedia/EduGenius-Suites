@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AI Teaching Assistant"
+version = "1.0.0"
+id = "artifacts/ai-teach"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24898
+
+[services.development]
+run = "pnpm --filter @workspace/ai-teach run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ai-teach", "run", "build" ]
+publicDir = "artifacts/ai-teach/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24898"
+BASE_PATH = "/"
